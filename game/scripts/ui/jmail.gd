@@ -87,7 +87,7 @@ func _lbl(t: String, s: int, c: Color = C_TEXT) -> Label:
 func _btn(t: String, c: Color) -> Button:
 	var b := Button.new()
 	b.text = t
-	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_font_size_override("font_size", 20)
 	for st in ["normal", "hover", "pressed", "focus"]:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = c.lightened(0.12) if st == "hover" else (c.darkened(0.15) if st == "pressed" else c)
@@ -114,7 +114,7 @@ func refresh() -> void:
 		b.clip_text = true
 		var unread: bool = not m.get("read", false)
 		b.text = "%s%s\n%s" % ["* " if unread else "", String(m["from"]).split(" <")[0], m["subject"]]
-		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_font_size_override("font_size", 18)
 		b.add_theme_font_override("font", UIKit.font(unread))
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color("cfe6e6") if int(m["id"]) == sel_id else (Color.WHITE if unread else Color("f4f6f8"))

@@ -21,9 +21,15 @@ metadata/_custom_type_script = "uid://byyr18mogxp24"
 
 [sub_resource type="Resource" id="Resource_claude"]
 script = ExtResource("2_entry")
-name = "Claude"
-role = "AI"
+name = "Claude Opus 5.5"
+role = "AI Coder/Playtester"
+
+[sub_resource type="Resource" id="Resource_7t1iv"]
+script = ExtResource("2_entry")
+name = "Gemini Neon 4"
+role = "AI Game Designerer"
+metadata/_custom_type_script = "uid://byyr18mogxp24"
 
 [resource]
 script = ExtResource("1_credits")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_name1"), SubResource("Resource_name2"), SubResource("Resource_2q5yg"), SubResource("Resource_claude")])
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_name1"), SubResource("Resource_name2"), SubResource("Resource_2q5yg"), SubResource("Resource_claude"), SubResource("Resource_7t1iv")])

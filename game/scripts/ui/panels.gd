@@ -371,27 +371,77 @@ func _finish_clean(it: Dictionary, pres: float) -> void:
 	UIKit.focus_first(m["root"])
 
 # ------------------------------------------------------------------ guide ---
+## How-to-play pages, laid out as infographics. Each topic is a list of blocks:
+##  ["steps", [[icon, title, text], ...]]   numbered cards joined by arrows
+##  ["grid", [[icon, title, text(, color)], ...], columns]   icon cards
+##  ["keys", [[key, what], ...]]   key caps ("@action" = the player's current binding)
+##  ["zones", [[name, era, stars, text], ...]]   the beach zones with star badges
+##  ["tip", icon, text(, color)]   highlighted callout
 const GUIDE_TOPICS := [
-	["Getting started", "[b]Your goal:[/b] grow a seaside fossil museum to 5 stars and reveal the secret of Ammonite Bay.\n\n[b]The daily loop[/b]\n1. [b]Prep[/b] (time is paused): dig on the beach, sell gems at the Equipment Shop, clean fossils at the Prep Lab, and arrange your museum in Build Mode.\n2. [b]Open[/b]: flip the OPEN sign by the museum door. Visitors arrive by car, buy tickets and look at your exhibits.\n3. [b]Sunset[/b]: visitors take the bus home, you read the day's reviews, then the ledger pays wages and upkeep.\n4. Opening is how you earn [b]Upgrade Points[/b]: spend them in the Upgrade Tree and start the next day.\n\nYou can save at any time from the pause menu."],
-	["Hotbar & tools", "The row of slots at the bottom of the screen is your [b]hotbar[/b]. Whatever is in the selected slot is in your hand.\n\n- Select a slot with [b]1-9[/b] or the mouse wheel.\n- [b]Use[/b] (left mouse) uses the held tool: HOLD it with the [b]shovel[/b] or [b]pickaxe[/b] on a dig spot; the [b]detector[/b] scans while you hold it; held [b]trash[/b] is thrown (aim at a bin!).\n- [b]Drop[/b] (Q) puts the held item on the ground. Pick it up again with Interact.\n- [b]Trash[/b] (X) throws the held item away. Your shovel, pickaxe and detector are vital and can't be trashed.\n- Lost or dropped a tool? The [b]gear rack[/b] in the Prep Lab re-issues any tool you own.\n- The Upgrade Tree's [b]Tool Belt[/b] nodes add hotbar slots."],
-	["Digging & zones", "Look at a dig spot, hold the right tool and [b]HOLD Use[/b]. The percentage climbs while you hold; let go (or look away) and it resets, so you can stop any time.\n\n- [b]Sand patches, dirt mounds and buried finds[/b]: shovel. [b]Cracked rock, crystal boulders and slate[/b]: pickaxe (better tiers break harder rock).\n- Bigger spots take longer. Better tools and the [b]Strong Arms[/b] upgrades (one per star tier) dig faster.\n- Rare [b]BIG spots[/b] (Giant Dune Mound, Fossil Boulder, Bone Bed) need better tools and take a long time, but hold the zone's biggest and rarest finds.\n- Untouched spots weather away after a while, and new ones keep appearing.\n- Hidden buried finds only appear when the [b]detector[/b] is in your hand and you walk close.\n- Gems and ores are common (a full early backpack sells for about $100); fossils are rarer.\n\nEach beach zone exposes rock of a different age, and each matches a star rating: its permit unlocks at that rating, and it only holds fossils for the cases you can build by then.\n- [b]Driftwood Shore[/b] (Cenozoic, 0 stars): small and medium finds.\n- [b]Ammonite Cliffs[/b] (Mesozoic, 1 star): adds Big Case fossils.\n- [b]Sea Caves[/b] (Mesozoic, 2 stars): adds whole skeletons for the Mega Case.\n- [b]Paleozoic Shelf[/b] (Paleozoic, 3 stars): the oldest and rarest finds."],
-	["Backpack & storage", "Finds go into your [b]backpack[/b] (press [b]E[/b] to open it). When it is full, unload at the [b]storage crates[/b] in the Prep Lab.\n\nThe storage window lets you move single items between your hotbar, backpack and storage. It also lists every cleaned fossil that is ready to put on display."],
-	["Prep Lab", "Fossils come out of the ground wrapped in rock: a [b]Sandstone Nodule[/b], [b]Shale Slab[/b], [b]Chalk Block[/b], [b]Tar Seep Block[/b], [b]Amber Lump[/b] or, for big finds, a [b]Plaster Field Jacket[/b]. Clean them at the [b]workbench[/b].\n\nThe grid matches the find: small common fossils are quick, big rare ones take longer. Click or drag to chip, or use WASD + F/Space. [b]Cracks[/b] lower the preservation rating - the Micro-Brush never cracks bone; only the faster scribes from Pearl's shop can.\n\nCleaning a species for the first time adds it to your Field Guide."],
-	["Exhibits & plaques", "Every fossil fits exactly ONE kind of case:\n- [b]Fossil Display Case[/b] (1x1): small finds.\n- [b]Medium Case[/b] (2x1): hand- to arm-sized finds.\n- [b]Big Case[/b] (2x2): skulls, horns, tusks, plates.\n- [b]Mega Case[/b] (3x3): assemble skeleton bones into a whole skeleton.\nBigger cases are unlocked in the Upgrade Tree.\n\nEvery case needs a correct [b]plaque[/b]: pick the right Era, Diet and Habitat. A correct plaque raises the ticket price and earns tips; a blank one disappoints; a [b]wrong[/b] one makes fossil enthusiasts write brutal one-star reviews. Build a [b]Fact-Check Kiosk[/b] to see which plaques are wrong."],
-	["Opening & Upgrade Points", "Flip the [b]OPEN/CLOSED sign[/b] by the door to start the day. Visitors arrive by car, wander between your exhibits, and some will throw litter - pick it up and throw it in a bin.\n\nAt sunset every visitor writes a review. Good days fill the Quality bar; a full bar earns half a star.\n\n[b]Upgrade Points come from opening:[/b] +1 for every 5 visitors, a bonus for good review days, and the FIRST day visitors see a new species on display earns its discovery points.\n\nThe road outside is busy: cars and buses come out of the tunnels, and they won't stop for you!"],
-	["Snack stands", "Concession stands don't sell by themselves: [b]you serve the queue.[/b]\n1. Look at the stand and press Interact to grab an empty cup, bag or bun.\n2. Interact again to fill it.\n3. Interact once more to serve the guest at the front of the queue.\n\nGuests wait about 45 seconds. Busy day? Unlock the [b]Snack Vendor[/b] job and hire one."],
-	["Trash & cleanliness", "Visitors throw trash: into a bin if one is close, otherwise onto the floor. Look at a piece of trash and press Interact to [b]pick it up[/b] into your hotbar, then aim at a [b]trash bin[/b] and press Use to throw it in (or Interact with the bin). Empty full bins with empty hands. Janitors do all of this for you."],
-	["Building", "Press [b]B[/b] for Build Mode - before or while the museum is open (never on top of a visitor or yourself). Right-click [b]sells[/b] a build for 25% of its price (Resale Contacts upgrades raise it). New builds and bigger floors are unlocked in the [b]Upgrade Tree[/b]."],
-	["Office & J-Mail", "The 3-star expansion adds an office computer to the Prep Lab. Sit down and read your [b]J-Mail[/b] every morning: schools book class trips (they pay well - give the class a guided tour and only tell them true facts!), collectors make offers, newspapers ask questions...\n\n[b]Beware of scams:[/b] if an email promises free money or asks you to send yours, DELETE it. Falling for one costs a huge share of your cash."],
-	["Stars & the Upgrade Tree", "Open the Upgrade Tree with [b]T[/b]. It is much bigger than the window: drag to move around, scroll to zoom, or jump to a branch with the buttons on top. Nodes sit on [b]star tiers[/b] (0 to 5 stars); a tier stays locked until your museum has that many stars. Buy a node's parents first."],
-	["Staff", "You start with [b]no staff slots[/b]. Each star tier from 2 stars up has a [b]Staff Slot +1[/b] node, and every job must be unlocked first.\n\nStaff have morale. Praise them, give raises, and never shove them, or they quit."],
-	["Controls", "[b]Move[/b] WASD - [b]Sprint[/b] Shift - [b]Jump[/b] Space\n[b]Interact / pick up[/b] F - [b]Use held item[/b] Left mouse (HOLD to dig)\n[b]Inventory / backpack[/b] E (or Tab) - [b]Hotbar[/b] 1-9 / wheel\n[b]Drop[/b] Q - [b]Trash held item[/b] X\n[b]Build Mode[/b] B - [b]Upgrade Tree[/b] T - [b]Guide[/b] G - [b]Management[/b] M - [b]Radio log[/b] V - [b]Pause[/b] Esc\n\nEverything can be remapped in Settings, and gamepads work too."],
+	{"title": "Getting started", "icon": "star", "tag": "Grow a seaside fossil museum to 5 stars and uncover the secret of Ammonite Bay.", "blocks": [
+		["steps", [["shovel", "Prep", "Time is paused. Dig, sell gems, clean fossils, arrange exhibits."],
+			["ticket", "Open", "Flip the OPEN sign. Visitors arrive, buy tickets and explore."],
+			["clock", "Sunset", "Visitors go home and write reviews. Wages and upkeep are paid."],
+			["research", "Upgrade", "Spend the Upgrade Points you earned, then start a new day."]]],
+		["tip", "save", "Save any time from the pause menu: it saves exactly where you are."]]},
+	{"title": "Hotbar & tools", "icon": "pickaxe", "tag": "Whatever is in your selected hotbar slot is in your hand.", "blocks": [
+		["keys", [["1-9 / Wheel", "Select a slot"], ["@use_item", "Use the held tool (HOLD to dig)"], ["@interact", "Pick things up"], ["@drop_item", "Drop the held item"], ["@trash_item", "Trash the held item"]]],
+		["grid", [["shovel", "Shovel", "Sand, dirt and buried finds."], ["pickaxe", "Pickaxe", "Rock, boulders and slate."],
+			["gear", "Detector", "Hold it to reveal hidden finds nearby."], ["trash", "Held trash", "Aim at a bin and Use to throw it in."]], 2],
+		["tip", "gear", "Lost a tool? The gear rack in the Prep Lab re-issues any tool you own. Tool Belt upgrades add slots."]]},
+	{"title": "Digging & zones", "icon": "shovel", "tag": "Look at a dig spot, hold the right tool and HOLD Use.", "blocks": [
+		["steps", [["shovel", "Aim", "Look at a dig spot with the right tool."], ["clock", "Hold", "Hold Use: the % climbs. Let go and it resets."], ["gem", "Collect", "Gems, ores and fossils go into your backpack."]]],
+		["grid", [["shovel", "Shovel spots", "Sand patches, dirt mounds, buried finds."], ["pickaxe", "Pickaxe spots", "Cracked rock, crystal boulders, slate. Better pickaxes break harder rock."],
+			["bone", "BIG spots", "Giant Dune Mound, Fossil Boulder, Bone Bed: slow, but the rarest finds."], ["gear", "Detector", "Hidden finds only appear while it is in your hand."]], 2],
+		["zones", [["Driftwood Shore", "Cenozoic", 0, "Small and medium finds."], ["Ammonite Cliffs", "Mesozoic", 1, "Adds Big Case fossils."],
+			["Sea Caves", "Mesozoic", 2, "Whole skeletons for the Mega Case."], ["Paleozoic Shelf", "Paleozoic", 3, "The oldest and rarest finds."]]],
+		["tip", "clock", "Untouched spots weather away and new ones keep appearing. Strong Arms upgrades dig faster."]]},
+	{"title": "Backpack & storage", "icon": "backpack", "tag": "Your finds travel with you until you unload them.", "blocks": [
+		["steps", [["shovel", "Dig", "Finds go into your backpack (@inventory)."], ["backpack", "Unload", "Full? Empty it at the storage crates in the Prep Lab."], ["ammonite", "Display", "Storage lists every cleaned fossil ready for a case."]]],
+		["tip", "backpack", "The storage window moves single items between hotbar, backpack and storage."]]},
+	{"title": "Prep Lab", "icon": "ammonite", "tag": "Fossils come out of the ground wrapped in rock. Clean them at the workbench.", "blocks": [
+		["steps", [["bone", "Find", "Nodule, shale slab, chalk, tar seep, amber or a plaster jacket."], ["broom", "Clean", "Click or drag to chip away the rock (or WASD + F/Space)."], ["research", "Discover", "A new species is added to your Field Guide."]]],
+		["grid", [["clock", "Small & common", "Quick to clean."], ["bone", "Big & rare", "Bigger grids that take longer."]], 2],
+		["tip", "warning", "Cracks lower preservation. The Micro-Brush never cracks bone; the faster scribes can.", "coral"]]},
+	{"title": "Exhibits & plaques", "icon": "ticket", "tag": "Every fossil fits exactly ONE kind of case, and every case needs a plaque.", "blocks": [
+		["grid", [["ammonite", "Display Case  1x1", "Small finds."], ["bone", "Medium Case  2x1", "Hand- to arm-sized finds."],
+			["bone", "Big Case  2x2", "Skulls, horns, tusks and plates."], ["star", "Mega Case  3x3", "Whole skeletons built from bones."]], 2],
+		["grid", [["check", "Correct plaque", "Higher ticket price and tips.", "good"], ["warning", "Blank plaque", "Visitors are disappointed.", "gold"],
+			["warning", "Wrong plaque", "Brutal one-star reviews.", "coral"]], 3],
+		["tip", "research", "Pick the right Era, Diet and Habitat. A Fact-Check Kiosk shows which plaques are wrong."]]},
+	{"title": "Opening & Upgrade Points", "icon": "coin", "tag": "Opening the museum is how you earn money, stars and Upgrade Points.", "blocks": [
+		["steps", [["ticket", "Open", "Flip the OPEN/CLOSED sign by the door."], ["happy", "Visitors", "They explore, eat, sit down and sometimes litter."], ["star", "Reviews", "Good days fill the Quality bar. A full bar = half a star."]]],
+		["grid", [["staff", "+1 point", "for every 5 visitors"], ["happy", "Bonus", "for a good review day"], ["ammonite", "Discovery", "the first day a new species is on display"]], 3],
+		["tip", "warning", "The road outside is busy: cars and buses won't stop for you!", "coral"]]},
+	{"title": "Snack stands", "icon": "coin", "tag": "Concession stands don't sell by themselves: YOU serve the queue.", "blocks": [
+		["steps", [["backpack", "Grab", "@interact at the stand: take an empty cup, bag or bun."], ["coin", "Fill", "@interact again to fill it."], ["happy", "Serve", "@interact to serve the guest at the front."]]],
+		["tip", "clock", "Guests wait about 45 seconds. Busy day? Unlock and hire a Snack Vendor."]]},
+	{"title": "Trash & cleanliness", "icon": "trash", "tag": "A clean museum keeps visitors happy.", "blocks": [
+		["steps", [["warning", "Litter", "Visitors drop trash when no bin is close."], ["backpack", "Pick up", "@interact to take it into your hotbar."], ["trash", "Bin it", "Aim at a bin and Use (or Interact with it)."], ["broom", "Empty", "Empty full bins with empty hands."]]],
+		["tip", "staff", "Janitors do all of this for you."]]},
+	{"title": "Building", "icon": "gear", "tag": "Arrange your museum before or while it is open.", "blocks": [
+		["keys", [["@build_mode", "Open Build Mode"], ["@build_place", "Place"], ["@build_remove", "Sell (25% back)"], ["@rotate", "Rotate"]]],
+		["grid", [["research", "Unlock more", "New builds and bigger floors come from the Upgrade Tree."], ["coin", "Resale Contacts", "Upgrades that raise the sell price."]], 2],
+		["tip", "warning", "You can't build on top of a visitor or yourself.", "gold"]]},
+	{"title": "Office & J-Mail", "icon": "calendar", "tag": "The 3-star expansion adds an office computer. Read your J-Mail every morning.", "blocks": [
+		["grid", [["ticket", "Schools", "Book class trips and pay well. Give a guided tour with TRUE facts."], ["coin", "Collectors", "Make offers for your finds."], ["research", "Newspapers", "Ask questions about your museum."]], 3],
+		["tip", "warning", "SCAMS: if an email promises free money or asks for yours, DELETE it.", "coral"]]},
+	{"title": "Stars & the Upgrade Tree", "icon": "research", "tag": "Upgrades sit on star tiers, from 0 to 5 stars.", "blocks": [
+		["keys", [["@skill_tree", "Open the Upgrade Tree"], ["Drag", "Move around"], ["Scroll", "Zoom"]]],
+		["steps", [["star", "Earn stars", "Good review days fill the Quality bar."], ["lock", "Tiers unlock", "A tier opens when your museum has that many stars."], ["check", "Buy nodes", "Buy a node's parents first."]]]]},
+	{"title": "Staff", "icon": "staff", "tag": "Staff run the museum while you dig.", "blocks": [
+		["steps", [["lock", "Slots", "Each tier from 2 stars up has a Staff Slot +1 node."], ["research", "Jobs", "Unlock a job before you can hire for it."], ["staff", "Hire", "Hire from the Management screen (@management)."]]],
+		["grid", [["heart", "Praise", "Keeps morale up.", "good"], ["coin", "Raises", "Keep them happy.", "good"], ["warning", "Never shove", "Or they quit!", "coral"]], 3]]},
+	{"title": "Controls", "icon": "gear", "tag": "Everything can be remapped in Settings, and gamepads work too.", "blocks": [
+		["keys", [["WASD", "Move"], ["@sprint", "Sprint"], ["@jump", "Jump"], ["@interact", "Interact / pick up"], ["@use_item", "Use held item (HOLD to dig)"],
+			["@inventory", "Backpack"], ["1-9 / Wheel", "Hotbar"], ["@drop_item", "Drop"], ["@trash_item", "Trash held item"], ["@build_mode", "Build Mode"],
+			["@skill_tree", "Upgrade Tree"], ["@field_guide", "Guide"], ["@management", "Management"], ["@radio", "Radio log"], ["@pause", "Pause"]]]]},
 ]
 
 
 func guide(claim_mode: bool) -> Control:
 	_guide_claim = claim_mode
-	var m := _modal("Curator's Desk" if claim_mode else "Guide", 960, 560)
+	var m := _modal("Curator's Desk" if claim_mode else "Guide", 1240, 660)
 	var body: VBoxContainer = m["body"]
 	if GameState.unclaimed_count() > 0:
 		var top := UIKit.label("%d new species waiting to be seen by visitors: put them on display and open the museum to earn their Upgrade Points." % GameState.unclaimed_count(), 15, UIKit.CORAL, true)
@@ -401,16 +451,16 @@ func guide(claim_mode: bool) -> Control:
 	var split := UIKit.hbox(12)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(split)
-	var ls := UIKit.scroll(460)
-	(ls["scroll"] as Control).custom_minimum_size = Vector2(260, 460)
+	var ls := UIKit.scroll(560)
+	(ls["scroll"] as Control).custom_minimum_size = Vector2(290, 560)
 	split.add_child(ls["scroll"])
 	var lv: VBoxContainer = ls["body"]
 	lv.add_child(UIKit.label("HOW TO PLAY", 14, UIKit.ACCENT, true))
 	for i in range(GUIDE_TOPICS.size()):
-		var b := UIKit.button(GUIDE_TOPICS[i][0], _guide_topic.bind(i), 240)
+		var b := UIKit.button(GUIDE_TOPICS[i]["title"], _guide_topic.bind(i), 240, Color.TRANSPARENT, GUIDE_TOPICS[i]["icon"])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(240, 36)
-		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_font_size_override("font_size", 18)
 		lv.add_child(b)
 	lv.add_child(UIKit.spacer(6))
 	lv.add_child(UIKit.label("FIELD GUIDE  (%d/%d)" % [GameState.discovered.size(), DB.SPECIES.size()], 14, UIKit.ACCENT, true))
@@ -427,7 +477,7 @@ func guide(claim_mode: bool) -> Control:
 			var b2 := UIKit.button(txt, _guide_show.bind(sp), 240, UIKit.ACCENT if known else Color("a39c8e"))
 			b2.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b2.custom_minimum_size = Vector2(240, 34)
-			b2.add_theme_font_size_override("font_size", 14)
+			b2.add_theme_font_size_override("font_size", 17)
 			b2.clip_text = true
 			lv.add_child(b2)
 	if not world().museum.objects_of("aquarium").is_empty():
@@ -435,12 +485,12 @@ func guide(claim_mode: bool) -> Control:
 		for k in DB.LIVING.keys():
 			var b3 := UIKit.button(DB.LIVING[k]["name"], _guide_living.bind(k), 240)
 			b3.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b3.add_theme_font_size_override("font_size", 14)
+			b3.add_theme_font_size_override("font_size", 17)
 			lv.add_child(b3)
 	var page := UIKit.card(Color("fffaf0"), Color("d8c9a8"))
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_child(page)
-	var ps := UIKit.scroll(440)
+	var ps := UIKit.scroll(560)
 	page.add_child(ps["scroll"])
 	_guide_page = ps["body"]
 	var first := ""
@@ -457,12 +507,164 @@ func guide(claim_mode: bool) -> Control:
 
 func _guide_topic(i: int) -> void:
 	UIKit.clear(_guide_page)
-	_guide_page.add_child(UIKit.label(GUIDE_TOPICS[i][0], 26, UIKit.ACCENT.darkened(0.25), true))
-	var r := UIKit.rich(GUIDE_TOPICS[i][1], 17)
-	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.custom_minimum_size = Vector2(560, 0)
-	_guide_page.add_child(r)
+	var tp: Dictionary = GUIDE_TOPICS[i]
+	# header: big icon badge + title + one-line summary
+	var head := UIKit.hbox(14)
+	var badge := UIKit.card()
+	badge.add_child(UIKit.icon(tp["icon"], 56))
+	head.add_child(badge)
+	var hv := UIKit.vbox(2)
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.add_child(UIKit.label(tp["title"], 28, UIKit.ACCENT.darkened(0.25), true))
+	var tag := UIKit.label(_gkeys(tp["tag"]), 16, UIKit.MUTED)
+	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tag.custom_minimum_size = Vector2(560, 0)
+	hv.add_child(tag)
+	head.add_child(hv)
+	_guide_page.add_child(head)
+	for blk in tp["blocks"]:
+		_guide_page.add_child(UIKit.spacer(4))
+		match String(blk[0]):
+			"steps": _guide_page.add_child(_g_steps(blk[1]))
+			"grid": _guide_page.add_child(_g_grid(blk[1], int(blk[2])))
+			"keys": _guide_page.add_child(_g_keys(blk[1]))
+			"zones": _guide_page.add_child(_g_zones(blk[1]))
+			"tip": _guide_page.add_child(_g_tip(blk[1], blk[2], blk[3] if blk.size() > 3 else ""))
+
+
+## "@action" inside guide text becomes the player's current binding, e.g. [F].
+func _gkeys(s: String) -> String:
+	var rx := RegEx.create_from_string("@(\\w+)")
+	var out := s
+	for m in rx.search_all(s):
+		out = out.replace(m.get_string(), Settings.prompt(m.get_string(1)))
+	return out
+
+
+func _gcol(n: String) -> Color:
+	match n:
+		"good": return UIKit.GOOD
+		"gold": return Color("c08a10")
+		"coral": return UIKit.CORAL
+	return UIKit.ACCENT
+
+
+func _g_text(s: String, size: int, w: float, color: Color = UIKit.TEXT, bold := false, center := false) -> Label:
+	var l := UIKit.label(_gkeys(s), size, color, bold)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(w, 0)
+	if center:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+func _g_steps(steps: Array) -> Control:
+	var row := UIKit.hbox(4)
+	var w := (780.0 - (steps.size() - 1) * 34.0) / steps.size() - 32.0
+	for k in range(steps.size()):
+		var st: Array = steps[k]
+		if k > 0:
+			var arrow := UIKit.icon("ui_arrow_right", 30)
+			arrow.texture = UIKit.tex("ui_arrow_right", 0.5)
+			arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(arrow)
+		var c := UIKit.card()
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var v := UIKit.vbox(4)
+		var top := UIKit.hbox(6)
+		top.alignment = BoxContainer.ALIGNMENT_CENTER
+		var num := UIKit.pill_panel()
+		var nl := UIKit.label(str(k + 1), 16, Color.WHITE, true)
+		nl.theme_type_variation = "PillLabel"
+		num.add_child(nl)
+		top.add_child(num)
+		top.add_child(UIKit.icon(st[0], 44))
+		v.add_child(top)
+		v.add_child(_g_text(st[1], 20, w, UIKit.ACCENT.darkened(0.2), true, true))
+		v.add_child(_g_text(st[2], 14, w, UIKit.TEXT, false, true))
+		c.add_child(v)
+		row.add_child(c)
+	return row
+
+
+func _g_grid(items: Array, cols: int) -> Control:
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 10)
+	var w := (780.0 - (cols - 1) * 10.0) / cols - 100.0
+	for it in items:
+		var c := UIKit.card()
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var col := _gcol(it[3] if it.size() > 3 else "")
+		var h := UIKit.hbox(10)
+		var ic := UIKit.icon(it[0], 46)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(ic)
+		var v := UIKit.vbox(0)
+		v.add_child(_g_text(it[1], 18, w, col.darkened(0.15), true))
+		v.add_child(_g_text(it[2], 14, w, UIKit.TEXT))
+		h.add_child(v)
+		c.add_child(h)
+		g.add_child(c)
+	return g
+
+
+func _g_keys(keys: Array) -> Control:
+	var g := GridContainer.new()
+	g.columns = 3 if keys.size() > 6 else 2
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 8)
+	for kv in keys:
+		var h := UIKit.hbox(10)
+		var cap := UIKit.pill_panel()
+		cap.custom_minimum_size = Vector2(110, 0)
+		var key: String = kv[0]
+		if key.begins_with("@"):
+			key = Settings.prompt(key.substr(1)).trim_prefix("[").trim_suffix("]")
+		var kl := UIKit.label(key, 16, Color.WHITE, true)
+		kl.theme_type_variation = "PillLabel"
+		kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cap.add_child(kl)
+		h.add_child(cap)
+		var al := UIKit.label(kv[1], 15, UIKit.TEXT, true)
+		al.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		h.add_child(al)
+		g.add_child(h)
+	return g
+
+
+func _g_zones(zones: Array) -> Control:
+	var v := UIKit.vbox(6)
+	v.add_child(UIKit.label("BEACH ZONES", 14, UIKit.ACCENT, true))
+	var row := UIKit.hbox(8)
+	for z in zones:
+		var c := UIKit.card()
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var zv := UIKit.vbox(3)
+		var stars := UIKit.stars_row(int(z[2]) * 2, 20)
+		stars.alignment = BoxContainer.ALIGNMENT_CENTER
+		zv.add_child(stars)
+		zv.add_child(_g_text(z[0], 17, 160, UIKit.ACCENT.darkened(0.2), true, true))
+		zv.add_child(_g_text(z[1], 13, 160, UIKit.MUTED, true, true))
+		zv.add_child(_g_text(z[3], 14, 160, UIKit.TEXT, false, true))
+		c.add_child(zv)
+		row.add_child(c)
+	v.add_child(row)
+	return v
+
+
+func _g_tip(icon_name: String, text: String, color: String) -> Control:
+	var c := UIKit.card()
+	var col := _gcol(color) if color != "" else Color("c08a10")
+	c.self_modulate = col.lerp(Color.WHITE, 0.55)
+	var h := UIKit.hbox(12)
+	var ic := UIKit.icon(icon_name, 40)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(ic)
+	h.add_child(_g_text(text, 16, 720, col.darkened(0.35), true))
+	c.add_child(h)
+	return c
 
 
 func _guide_show(sp: String) -> void:
@@ -566,7 +768,7 @@ func skills() -> Control:
 	for br in DB.SKILL_BRANCHES:
 		var jb := UIKit.button(br[0], _tree_jump.bind(br), 0, Color.TRANSPARENT)
 		jb.custom_minimum_size = Vector2(0, 34)
-		jb.add_theme_font_size_override("font_size", 14)
+		jb.add_theme_font_size_override("font_size", 17)
 		jumps.add_child(jb)
 	var canvas := Control.new()
 	canvas.custom_minimum_size = Vector2(TREE_W, TREE_H)
@@ -756,7 +958,7 @@ func _item_row(parent: Control, it: Dictionary, label_extra: String, moves: Arra
 	for mv in moves:
 		var b := UIKit.button(mv[0], _move_item.bind(src, idx, mv[1]), 0)
 		b.custom_minimum_size = Vector2(0, 34)
-		b.add_theme_font_size_override("font_size", 13)
+		b.add_theme_font_size_override("font_size", 16)
 		h.add_child(b)
 
 

@@ -90,7 +90,7 @@ func _check_row(parent: Control, label: String, key: String, tip: String) -> voi
 	c.button_pressed = bool(Settings.get_v(key))
 	c.tooltip_text = tip
 	c.focus_mode = Control.FOCUS_ALL
-	c.add_theme_font_size_override("font_size", 18)
+	c.add_theme_font_size_override("font_size", 20)
 	parent.add_child(c)
 	c.toggled.connect(func(on: bool) -> void: Settings.set_v(key, on))
 	parent.add_child(UIKit.label(tip, 14, UIKit.MUTED))

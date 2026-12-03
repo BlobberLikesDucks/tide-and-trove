@@ -190,7 +190,7 @@ func _refresh_items() -> void:
 		var b := UIKit.button("%s\n%s" % [d["name"], UIKit.money_text(int(d["cost"]))], _select.bind(id), 150)
 		b.custom_minimum_size = Vector2(170, 60)
 		b.tooltip_text = d["desc"] + ("\nLOCKED: " + lock if lock != "" else "")
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 17)
 		if lock != "":
 			UIKit.style_button(b, "btn_grey")
 			b.icon = UIKit.icon_tex("lock", 22)

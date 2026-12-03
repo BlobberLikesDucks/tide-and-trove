@@ -183,7 +183,7 @@ icon = ExtResource("24_engjn")
 [node name="Tagline" type="Label" parent="MenuUI/Root/Column/MenuPanel/Buttons" unique_id=786292673]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 text = "Dig, prepare and display prehistoric wonders to save the cove."
 horizontal_alignment = 1
 autowrap_mode = 3

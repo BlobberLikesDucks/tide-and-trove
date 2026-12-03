@@ -29,6 +29,7 @@ Settings="*res://scripts/autoload/settings.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 Audio="*res://scripts/autoload/audio.gd"
+Branding="*res://scripts/autoload/branding.gd"
 GodotMCPRuntimeProbe="*uid://dot7tp860k3nj"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 

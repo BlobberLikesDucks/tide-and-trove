@@ -43,8 +43,13 @@ static func font(bold: bool = false) -> Font:
 	var sym := SystemFont.new()
 	sym.font_names = PackedStringArray(["Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "DejaVu Sans", "Arial Unicode MS"])
 	var f := SystemFont.new()
-	f.font_names = PackedStringArray(["Segoe UI", "Helvetica Neue", "Arial", "Noto Sans", "DejaVu Sans"])
-	f.font_weight = 700 if bold else 500
+	if bold:
+		# stylized display face for titles, buttons and HUD (Bahnschrift on Windows, Avenir Next / Futura on macOS)
+		f.font_names = PackedStringArray(["Bahnschrift", "Avenir Next", "Futura", "Segoe UI", "Helvetica Neue", "Arial", "DejaVu Sans"])
+		f.font_weight = 700
+	else:
+		f.font_names = PackedStringArray(["Segoe UI", "Helvetica Neue", "Arial", "Noto Sans", "DejaVu Sans"])
+		f.font_weight = 500
 	var fb: Array[Font] = [sym]
 	f.fallbacks = fb
 	if bold:
@@ -157,7 +162,7 @@ static func theme() -> Theme:
 static func build_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
-	t.default_font_size = 18
+	t.default_font_size = 21
 	var panel := sbt("panel", Vector4(50, 34, 50, 36))
 	t.set_stylebox("panel", "PanelContainer", panel)
 	t.set_stylebox("panel", "Panel", panel)
@@ -188,7 +193,7 @@ static func build_theme() -> Theme:
 	# CheckBox inherits Button's bold outlined font: give it the regular label face
 	t.set_font("font", "CheckBox", font())
 	t.set_constant("outline_size", "CheckBox", 0)
-	t.set_font_size("font_size", "CheckBox", 18)
+	t.set_font_size("font_size", "CheckBox", 20)
 	t.set_icon("checked", "CheckBox", tex("ui_check_on", 0.45))
 	t.set_icon("unchecked", "CheckBox", tex("ui_check_off", 0.45))
 	t.set_icon("checked_disabled", "CheckBox", tex("ui_check_on", 0.45))
@@ -257,13 +262,22 @@ static func build_theme() -> Theme:
 	return t
 
 # --------------------------------------------------------------- builders ---
+## Text sizes are bumped up from what callers ask for so small text stays readable.
+static func fs(size: int) -> int:
+	return maxi(15, size + (3 if size < 16 else 2))
+
+
 static func label(text: String, size: int = 18, color: Color = TEXT, bold: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", fs(size))
 	l.add_theme_color_override("font_color", color)
 	if bold:
 		l.add_theme_font_override("font", font(true))
+		if size >= 22:  # headings get a soft drop shadow
+			l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.18))
+			l.add_theme_constant_override("shadow_offset_x", 2)
+			l.add_theme_constant_override("shadow_offset_y", 2)
 	# Only long text wraps; a wrapping label inside an HBox would collapse.
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if text.length() > 48 else TextServer.AUTOWRAP_OFF
 	return l
@@ -275,8 +289,8 @@ static func rich(bbcode: String, size: int = 17) -> RichTextLabel:
 	r.fit_content = true
 	r.scroll_active = false
 	r.text = bbcode
-	r.add_theme_font_size_override("normal_font_size", size)
-	r.add_theme_font_size_override("bold_font_size", size)
+	r.add_theme_font_size_override("normal_font_size", fs(size))
+	r.add_theme_font_size_override("bold_font_size", fs(size))
 	r.custom_minimum_size = Vector2(200, 0)
 	return r
 

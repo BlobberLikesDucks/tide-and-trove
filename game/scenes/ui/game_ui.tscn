@@ -175,7 +175,7 @@ stretch_mode = 5
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
 theme_override_colors/font_color = Color(0.16862746, 0.16470589, 0.2, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 
 [node name="Money" type="HBoxContainer" parent="HUD/StatusCard/Rows" unique_id=1373926216]
@@ -220,7 +220,7 @@ stretch_mode = 5
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
 theme_override_colors/font_color = Color(0.18431373, 0.56078434, 0.56078434, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 vertical_alignment = 1
 
 [node name="Bag" type="HBoxContainer" parent="HUD/StatusCard/Rows" unique_id=12708352]
@@ -240,7 +240,7 @@ stretch_mode = 5
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
 theme_override_colors/font_color = Color(0.16862746, 0.16470589, 0.2, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 vertical_alignment = 1
 
 [node name="RatingCard" type="PanelContainer" parent="HUD" unique_id=1450017614]
@@ -322,7 +322,7 @@ stretch_mode = 5
 [node name="Name" type="Label" parent="HUD/RatingCard/Rows/Quality" unique_id=1260472300]
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 text = "Quality"
 
 [node name="Bar" type="ProgressBar" parent="HUD/RatingCard/Rows/Quality" unique_id=1658500125]
@@ -337,7 +337,7 @@ show_percentage = false
 [node name="Value" type="Label" parent="HUD/RatingCard/Rows/Quality" unique_id=1947392479]
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 text = "0%"
 
 [node name="Fun" type="HBoxContainer" parent="HUD/RatingCard/Rows" unique_id=1195799298]
@@ -357,7 +357,7 @@ stretch_mode = 5
 custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 text = "Fun"
 
 [node name="Bar" type="ProgressBar" parent="HUD/RatingCard/Rows/Fun" unique_id=108162576]
@@ -386,7 +386,7 @@ stretch_mode = 5
 custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 text = "Decor"
 
 [node name="Bar" type="ProgressBar" parent="HUD/RatingCard/Rows/Decor" unique_id=2039443937]
@@ -415,7 +415,7 @@ stretch_mode = 5
 custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 text = "Clean"
 
 [node name="Bar" type="ProgressBar" parent="HUD/RatingCard/Rows/Clean" unique_id=934123004]
@@ -444,7 +444,7 @@ stretch_mode = 5
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
 theme_override_colors/font_color = Color(0.43137255, 0.4, 0.34509805, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 vertical_alignment = 1
 
 [node name="ObjectivePill" type="PanelContainer" parent="HUD" unique_id=1839334596]
@@ -462,7 +462,7 @@ theme_type_variation = &"PillPanel"
 [node name="Text" type="Label" parent="HUD/ObjectivePill" unique_id=23345628]
 layout_mode = 2
 theme_type_variation = &"PillLabel"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -501,7 +501,7 @@ theme_type_variation = &"PillPanel"
 [node name="Text" type="Label" parent="HUD/PromptPill" unique_id=488711969]
 layout_mode = 2
 theme_type_variation = &"PillLabel"
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 21
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -521,9 +521,9 @@ layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -210.0
+offset_top = -318.0
 offset_right = 475.0
-offset_bottom = -12.0
+offset_bottom = -120.0
 grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"WalkiePanel"
@@ -539,7 +539,7 @@ modulate = Color(1, 1, 1, 0.75)
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
 theme_override_colors/font_color = Color(0.5529412, 1, 0.6901961, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 15
 text = "CH 7  -  MUSEUM STAFF"
 
 [node name="Messages" type="VBoxContainer" parent="HUD/Walkie/Screen" unique_id=2062854333]
@@ -573,7 +573,7 @@ alignment = 1
 layout_mode = 2
 theme_type_variation = &"BoldLabel"
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 text = "Detector"
 
 [node name="Bar" type="ProgressBar" parent="HUD/HotbarArea/Detector" unique_id=460931807]
@@ -586,7 +586,7 @@ show_percentage = false
 [node name="HeldName" type="Label" parent="HUD/HotbarArea" unique_id=178432821]
 layout_mode = 2
 theme_type_variation = &"PillLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
 [node name="Slots" type="HBoxContainer" parent="HUD/HotbarArea" unique_id=1839531361]
@@ -598,8 +598,8 @@ alignment = 1
 [node name="Hints" type="Label" parent="HUD/HotbarArea" unique_id=1142854788]
 layout_mode = 2
 theme_type_variation = &"PillLabel"
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 13
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
 
 [node name="PanelLayer" type="Control" parent="." unique_id=848717021]
@@ -650,8 +650,8 @@ theme_override_font_sizes/font_size = 22
 [node name="Text" type="RichTextLabel" parent="DialogPanel/Rows" unique_id=1103346385]
 custom_minimum_size = Vector2(900, 100)
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 19
-theme_override_font_sizes/bold_font_size = 19
+theme_override_font_sizes/normal_font_size = 21
+theme_override_font_sizes/bold_font_size = 21
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
@@ -664,7 +664,7 @@ alignment = 2
 [node name="Hint" type="Label" parent="DialogPanel/Rows/Continue" unique_id=508216619]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 
 [node name="Arrow" type="TextureRect" parent="DialogPanel/Rows/Continue" unique_id=598921639]
 custom_minimum_size = Vector2(28, 28)

@@ -591,6 +591,10 @@ func run() -> void:
 		w.ui.open("guide", false)
 		await _wait(0.4)
 		await shot("09b_guide")
+		for gi in [2, 5, 13]:  # a few more infographic pages
+			w.ui.panels._guide_topic(gi)
+			await _wait(0.3)
+			await shot("09b_guide_%02d" % gi)
 		w.ui.open("storage")
 		await _wait(0.4)
 		await shot("09c_storage")
