@@ -213,6 +213,14 @@ func _play(clip: String, oneshot := false) -> void:
 		_clip = clip
 		return
 	if clip != _clip:
+		# letting go mid-swing finishes the swing first: blending out of it in
+		# mid-air moved the pick and the hands separately (it slid in your grip)
+		if _clip == "AN_FP_Mine" and arm_anim.current_animation == "AN_FP_Mine":
+			var pos := arm_anim.current_animation_position
+			var left := arm_anim.current_animation_length - pos
+			if pos > 0.1 and left > 0.05:  # (near either end it is already at the hold pose)
+				_oneshot_t = left
+				return
 		arm_anim.play(clip, 0.22)
 		_clip = clip
 
@@ -227,6 +235,7 @@ func _refresh_held() -> void:
 	var key := JSON.stringify(h)
 	if key == _held_key and held_node != null:
 		return
+	var swapped := key != _held_key
 	_held_key = key
 	if held_node:
 		held_node.queue_free()
@@ -283,10 +292,24 @@ func _refresh_held() -> void:
 				if fill is Node3D:
 					(fill as Node3D).visible = bool(h.get("full", false))
 	visual.hold_tool(tp_tool, GameState.tool_def(String(h.get("kind", ""))).get("color", Color.TRANSPARENT) if tp_tool != "" else Color.TRANSPARENT)
-	# the third-person body only casts the shadow: its copy of the tool must not be seen either
-	if visual.tool_node:
-		for mi in Art.meshes(visual.tool_node):
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	_sync_body_tool()
+	# Snap straight into the new item's hold pose: blending from the old clip
+	# moved the hands and the pick separately, so the pick flipped round in your
+	# hands for a moment (the equip dip hides the swap instead).
+	if arm_anim and swapped:
+		var c := _base_clip()
+		if arm_anim.has_animation(c):
+			arm_anim.play(c, 0.0)
+			_clip = c
+			_oneshot_t = 0.0
+
+
+## In first person the third-person body is only a shadow caster, and its copy of
+## the tool cast a second shovel shadow swinging out of step with your own. Its
+## tool now exists only while the body itself is on screen (Build Mode, ragdoll).
+func _sync_body_tool() -> void:
+	if visual and visual.tool_node:
+		visual.tool_node.visible = not fp.visible
 
 
 func _select(i: int) -> void:
@@ -572,9 +595,7 @@ func throw_trash() -> void:
 func set_build_view(on: bool) -> void:
 	fp.visible = not on
 	visual.set_shadow_only(not on)
-	if visual.tool_node:
-		for mi in Art.meshes(visual.tool_node):
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	_sync_body_tool()
 
 
 # --------------------------------------------------------------- ragdoll ---
@@ -589,6 +610,7 @@ func knockback(v: Vector3, _by_player: bool = false) -> void:
 	velocity = Vector3.ZERO
 	fp.visible = false
 	visual.set_shadow_only(false)
+	_sync_body_tool()
 	_rd = Ragdoll.knock(self, visual, v)
 	if _rag_cam == null:
 		_rag_cam = Camera3D.new()
@@ -624,6 +646,7 @@ func _get_up() -> void:
 	visual.position = Vector3.ZERO
 	visual.set_shadow_only(true)
 	fp.visible = true
+	_sync_body_tool()
 	if _rag_cam:
 		_rag_cam.current = false
 	camera.current = true

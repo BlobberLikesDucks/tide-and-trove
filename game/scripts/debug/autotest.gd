@@ -135,12 +135,8 @@ func run() -> void:
 	check(GameState.hotbar.size() == 3, "hotbar starts with 3 slots")
 	check(GameState.held_tool() == "shovel", "start holding the shovel")
 	check(w.player.held_node != null, "held shovel shows in the hand")
-	var tp_visible := false
-	if w.player.visual.tool_node:
-		for mi in Art.meshes(w.player.visual.tool_node):
-			if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-				tp_visible = true
-	check(not tp_visible, "body's copy of the held tool is shadow-only (no ghost tool under the player)")
+	var tp_tool: Node3D = w.player.visual.tool_node
+	check(tp_tool == null or not tp_tool.is_visible_in_tree(), "body's copy of the held tool is hidden in first person (no ghost tool, no second shovel shadow)")
 	check(w.player._use_clip() == "AN_FP_Dig", "shovel uses the dig animation")
 	check(not Settings.ACTIONS.has("shove"), "separate shove key removed (Use shoves)")
 	# --- feedback round 2: keys, loans, matrix names, music

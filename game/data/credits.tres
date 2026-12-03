@@ -26,8 +26,8 @@ role = "AI Coder/Playtester"
 
 [sub_resource type="Resource" id="Resource_7t1iv"]
 script = ExtResource("2_entry")
-name = "Gemini Neon 4"
-role = "AI Game Designerer"
+name = "Gemini Neon 4 and ChatGPT 6.2"
+role = "AI Game Designer"
 metadata/_custom_type_script = "uid://byyr18mogxp24"
 
 [resource]

@@ -92,6 +92,11 @@ func run() -> void:
 	w.player._refresh_held()
 	await _wait(0.6)
 	await shot("m_fp_hold_pick")
+	var pm: Node3D = w.player.pick_mount
+	print("[LOOK] hold clip=%s at %.2f mount=%s rot=%s" % [w.player.arm_anim.current_animation, w.player.arm_anim.current_animation_position, pm.position.snapped(Vector3.ONE * 0.01), (pm.rotation_degrees).snapped(Vector3.ONE)])
+	await _wait(1.5)
+	print("[LOOK] hold clip=%s at %.2f mount=%s rot=%s" % [w.player.arm_anim.current_animation, w.player.arm_anim.current_animation_position, pm.position.snapped(Vector3.ONE * 0.01), (pm.rotation_degrees).snapped(Vector3.ONE)])
+	await shot("m_fp_hold_pick_b")
 	w.player._oneshot_t = 30.0
 	var mine_len := w.player.arm_anim.get_animation("AN_FP_Mine").length
 	var an := w.player.arm_anim.get_animation("AN_FP_Mine")
@@ -99,7 +104,7 @@ func run() -> void:
 	for i in range(an.get_track_count()):
 		tracks.append(str(an.track_get_path(i)))
 	print("[LOOK] Mine tracks: ", tracks, " len=", mine_len, " pick parent=", w.player.held_node.get_parent().name if w.player.held_node else "none")
-	for k in [["n0_mine_a", 0.0], ["n0_mine_b", 0.22], ["n0_mine_c", 0.36], ["n0_mine_d", 0.5], ["n0_mine_e", 0.59], ["n0_mine_f", 0.64], ["n0_mine_g", 0.69], ["n0_mine_h", 0.79]]:
+	for k in [["n0_mine_a", 0.0], ["n0_mine_b", 0.2], ["n0_mine_c", 0.4], ["n0_mine_d", 0.5], ["n0_mine_e", 0.57], ["n0_mine_f", 0.62], ["n0_mine_g", 0.66], ["n0_mine_h", 0.85]]:
 		w.player.arm_anim.play("AN_FP_Mine")
 		w.player.arm_anim.seek(mine_len * float(k[1]), true)
 		w.player.arm_anim.pause()
@@ -123,6 +128,14 @@ func run() -> void:
 	w.player._play_use()
 	await _wait(0.78)
 	await shot("q_click_strike")
+	# letting go of Use mid-swing must finish the swing (no blending the pick out of the hands)
+	await _wait(0.6)
+	w.player._play("AN_FP_Mine", true)
+	w.player._oneshot_t = 0.45  # as if the dig stopped 0.45 s into the swing
+	await _wait(0.55)
+	print("[LOOK] released mid-swing: still %s at %.2f, %.2fs left" % [w.player.arm_anim.current_animation, w.player.arm_anim.current_animation_position, w.player._oneshot_t])
+	await _wait(0.8)
+	print("[LOOK] after the swing: %s" % w.player.arm_anim.current_animation)
 	# the full radio log (V): long messages must be readable in full
 	for msg in ["A guest is waiting at the Amber Lemonade Stand - serve them before they give up and leave a bad review!",
 			"The restroom needs cleaning! Send a janitor or grab a mop yourself before the next visitors complain.",
@@ -144,8 +157,19 @@ func run() -> void:
 	await _wait(0.8)
 	w.player.arm_anim.play("AN_FP_Dig")
 	w.player._oneshot_t = 5.0
+	w.player.visual.anim = "dig"  # the body's shadow digs too: it must not show a second shovel
 	await _wait(0.4)
 	await shot("r_fp_dig")
+	await _wait(0.25)
+	await shot("r_fp_dig_b")
+	var pitch := w.player.cam_pitch
+	for yaw_k in [["r_fp_dig_shadow_a", 0.0], ["r_fp_dig_shadow_b", PI]]:
+		w.player.cam_yaw += float(yaw_k[1])
+		w.player.cam_pitch = -1.1
+		await _wait(0.35)
+		await shot(String(yaw_k[0]))
+	w.player.cam_pitch = pitch
+	w.player.visual.anim = "idle"
 	w.player._oneshot_t = 0.0
 	# NPC heads with hats / hair
 	var base := Vector3(0, 0, -27.0)

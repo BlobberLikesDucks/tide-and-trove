@@ -732,17 +732,25 @@ def _fp_set(ob, pose):
 ## pick accelerates over the top) and an ease-out bounce off the rock.
 ## Both hands are then baked onto the handle at every frame.
 ##   key: (time 0..1, phi deg, grip position, yaw deg, interpolation)
+## The arms are RIGID on the pick: both fists are locked to the handle in the
+## hold pose and never slide, roll or bend on it, so the whole pick + arms piece
+## moves as one solid object. That ties each forearm to the handle (forearm
+## angle = phi - 130), so the keys keep the hands where those forearms stay out
+## of the camera: raised to the upper right for the wind-up (forearms running
+## down off the bottom of the screen), low at the strike (forearms below view).
+PICK_HOLD = (10.0, (0.22, 0.42, -0.22), 12.0)
 PICK_CLIPS = {
     "HoldPick": (3.0, [
         (0.0, 10, (0.22, 0.42, -0.22), 12, "BEZIER"),
-        (0.5, 13, (0.22, 0.428, -0.214), 12, "BEZIER"),
+        (0.5, 12, (0.22, 0.426, -0.214), 12, "BEZIER"),
         (1.0, 10, (0.22, 0.42, -0.22), 12, "BEZIER")]),
     "Mine": (1.0, [
         (0.0, 10, (0.22, 0.42, -0.22), 12, "BEZIER"),     # ready: pick upright in both hands
-        (0.42, -55, (0.26, 0.42, 0.02), 8, "BEZIER"),     # raise: up to the right, head tilting back over the shoulder (stays in view)
-        (0.5, -58, (0.26, 0.42, 0.03), 8, "EASE_IN"),     # brief hold, then accelerate...
-        (0.7, 105, (0.12, 0.5, -0.3), 14, "BEZIER"),      # ...down into the STRIKE (a hard stop on impact)
-        (1.0, 10, (0.22, 0.42, -0.22), 12, "BEZIER")]),   # smooth return to ready (no bounce)
+        (0.4, -15, (0.36, 0.3, 0.14), 4, "BEZIER"),       # raise: lift it up to the upper right edge, head back out of the top (forearms leave by the right edge)
+        (0.48, -17, (0.36, 0.295, 0.15), 4, "EASE_IN"),   # brief hold at the top, then accelerate...
+        (0.66, 72, (0.1, 0.42, -0.62), 14, "BEZIER"),     # ...down into the STRIKE below the crosshair (hands drive down out of the bottom of the view)
+        (0.76, 64, (0.11, 0.42, -0.59), 14, "BEZIER"),    # small recoil off the rock
+        (1.0, 10, (0.22, 0.42, -0.22), 12, "BEZIER")]),   # smooth return to ready
 }
 ## Where each forearm runs to (an elbow just below/behind the camera), so the
 ## arms always come up from the bottom of the screen.
@@ -788,6 +796,23 @@ def _fp_hand(fist, phi, yaw, side):
 
 PICK_GAP = 0.14  # the left fist sits just above the right one, both at the back of the handle
 _PICK_FLIP = Matrix.Rotation(math.pi, 3, "X")  # fist frame <-> pick frame (head on the thumb side, spike leading)
+
+
+def _mount_matrix(phi, g, yaw):
+    return Matrix.LocRotScale(Vector(g), Euler((math.radians(180.0 - phi), 0.0, math.radians(yaw))), None)
+
+
+def _pose_matrix(pose):
+    return Matrix.LocRotScale(Vector(pose[0]), Euler([math.radians(a) for a in pose[1]]), None)
+
+
+def _pick_grip():
+    """Each arm's FIXED transform relative to the pick, taken from the hold pose."""
+    phi, g, yaw = PICK_HOLD
+    m = _mount_matrix(phi, g, yaw)
+    head = (m.to_3x3() @ Vector((0, 0, -1))).normalized()
+    fists = {"R": Vector(g), "L": Vector(g) + head * PICK_GAP}
+    return {s: m.inverted() @ _pose_matrix(_fp_hand(fists[s], phi, math.radians(yaw), s)) for s in fists}
 
 
 def _fcurves(ob):
@@ -844,19 +869,19 @@ def _pick_clip(name, secs, keys, arms, mount):
                 kp.handle_left_type = "AUTO_CLAMPED"
                 kp.handle_right_type = "AUTO_CLAMPED"
         fc.update()
-    # bake the hands onto the handle, frame by frame
+    # bake the arms onto the handle, frame by frame: rigidly, with the fixed
+    # hold-pose grip (nothing slides or rolls on the handle)
+    grip = _pick_grip()
     scn = bpy.context.scene
     qa = {"near": 9.0, "step": 0.0}
     last = {}
     for f in range(1, frames + 2):
         scn.frame_set(f)
-        m = mount.matrix_basis
-        g = m.translation.copy()
-        head = (m.to_3x3() @ Vector((0, 0, -1))).normalized()
-        gl = g + head * PICK_GAP
-        phi = 180.0 - math.degrees(mount.rotation_euler.x)
-        yaw = mount.rotation_euler.z
-        poses = {"R": _fp_hand(g, phi, yaw, "R"), "L": _fp_hand(gl, phi, yaw, "L")}
+        m = mount.matrix_basis.copy()
+        poses = {}
+        for side in arms:
+            loc, rot, _s = (m @ grip[side]).decompose()
+            poses[side] = (tuple(loc), tuple(math.degrees(v) for v in rot.to_euler("XYZ")))
         for side, ob in arms.items():
             _fp_set(ob, poses[side])
             ob.keyframe_insert("location", frame=f)
@@ -867,7 +892,10 @@ def _pick_clip(name, secs, keys, arms, mount):
             p0 = Vector(poses[side][0])
             fdir = q.to_matrix() @ Vector((0, -1, 0))
             tt = max(0.0, min(0.85, -p0.dot(fdir)))
-            qa["near"] = min(qa["near"], (p0 + fdir * tt).length)
+            near = (p0 + fdir * tt).length
+            if near < 0.22:
+                print("[FPQA]   frame %d %s forearm %.2f m from the camera (fist %s)" % (f, side, near, tuple(round(v, 2) for v in p0)))
+            qa["near"] = min(qa["near"], near)
             if side in last:
                 stp = math.degrees(q.rotation_difference(last[side]).angle)
                 qa["step"] = max(qa["step"], stp)
