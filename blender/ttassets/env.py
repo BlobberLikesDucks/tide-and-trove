@@ -289,7 +289,7 @@ def porch():
     return single("SM_Porch", f)
 
 
-@asset("open_sign", tier="item", group="env")
+@asset("open_sign", tier="item", group="env", res=1024, uv_margin=0.02, bake_margin=6)
 def open_sign():
     root = empty("OpenSign")
     p = Part()

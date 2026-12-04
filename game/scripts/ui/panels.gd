@@ -1700,6 +1700,7 @@ func pause() -> Control:
 	var header: HBoxContainer = (m["root"] as Control).get_node("Center/Panel/Layout/Header")
 	var close: TextureButton = header.get_node("Close")
 	header.remove_child(close)
+	header.get_node("CloseBalance").visible = false  # the X left the header: keep the ribbon centred
 	var panel: PanelContainer = m["panel"]
 	# the X lives on the full-screen modal root and is pinned to the panel frame's
 	# very top-left corner whenever the panel is laid out / resized

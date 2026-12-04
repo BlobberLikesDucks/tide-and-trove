@@ -353,7 +353,7 @@ def _paint_material(src, lo, hi, white=False):
 MOSS = False
 
 
-def bake_paint(objs, asset_id, res=512):
+def bake_paint(objs, asset_id, res=512, margin=16):
     objs = bakeable(objs)
     if not objs:
         return None
@@ -390,7 +390,8 @@ def bake_paint(objs, asset_id, res=512):
             tm.node_tree.nodes.active = tn
             s.material = tm
     _sel(objs)
-    bpy.ops.object.bake(type="EMIT", margin=16, use_clear=True)
+    bpy.context.scene.render.bake.margin = margin
+    bpy.ops.object.bake(type="EMIT", margin=margin, use_clear=True)
     for o, ms in saved.items():
         for s, m in zip(o.material_slots, ms):
             s.material = m

@@ -36,6 +36,11 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="CloseBalance" type="Control" parent="Center/Panel/Layout/Header" unique_id=1171894027]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="SpacerLeft" type="Control" parent="Center/Panel/Layout/Header" unique_id=2122366081]
 layout_mode = 2
 size_flags_horizontal = 3

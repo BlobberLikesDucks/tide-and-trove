@@ -36,9 +36,12 @@ SCN = None
 COLL = None
 
 
-def asset(id, tier="prop", col=None, res=512, sculpt=None, group="misc", paint=True, apply=True):
+def asset(id, tier="prop", col=None, res=512, sculpt=None, group="misc", paint=True, apply=True, uv_margin=0.01, bake_margin=16):
+    # uv_margin / bake_margin: for assets made of several objects, keep the bake margin
+    # (pixels) smaller than the gap between islands, or one object's colour bleeds onto the next
     def deco(fn):
-        REGISTRY[id] = dict(fn=fn, tier=tier, col=col or [], res=res, sculpt=sculpt, group=group, paint=paint, apply=apply)
+        REGISTRY[id] = dict(fn=fn, tier=tier, col=col or [], res=res, sculpt=sculpt, group=group, paint=paint, apply=apply,
+                            uv_margin=uv_margin, bake_margin=bake_margin)
         return fn
     return deco
 
@@ -308,11 +311,11 @@ def build_one(asset_id, lineup=True, spacing=None):
     nrm = None
     bc = None
     if info["paint"]:
-        PT.unwrap(PT.bakeable(meshes))
+        PT.unwrap(PT.bakeable(meshes), margin=info["uv_margin"])
         if info["sculpt"]:
             nrm = PT.sculpt_normal(meshes, asset_id, res=info["res"], **info["sculpt"])
         PT.MOSS = info["group"] in ("env", "nature", "nodes", "dress", "traffic")
-        bc = PT.bake_paint(meshes, asset_id, res=info["res"])
+        bc = PT.bake_paint(meshes, asset_id, res=info["res"], margin=info["bake_margin"])
         PT.finalize(meshes, asset_id, bc, nrm)
     cols = add_collision(root, info["col"], asset_id) if info["col"] else []
     objs = descendants(root)

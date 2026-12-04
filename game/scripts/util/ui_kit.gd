@@ -514,6 +514,8 @@ static func modal(title: String, width: float = 760.0, height: float = 0.0, on_c
 		close.pressed.connect(_btn_pressed.bind(on_close))
 	else:
 		close.visible = false
+		# no close button: drop its mirror too, so the ribbon stays centred
+		root.get_node("Center/Panel/Layout/Header/CloseBalance").visible = false
 	root.modulate.a = 0.0
 	root.ready.connect(_modal_in.bind(root), CONNECT_ONE_SHOT)
 	return {"root": root, "body": root.get_node("Center/Panel/Layout/Body"), "panel": panel, "title": rb}
